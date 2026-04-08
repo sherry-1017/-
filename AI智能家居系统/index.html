@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能家居管理系统</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- 系统设置模态框 -->
+    <div id="settingsModal" class="modal">
+        <div class="modal-content" style="max-width: 600px;">
+            <div class="modal-header">
+                <h3><i class="fas fa-cog"></i> 系统配置</h3>
+                <span class="close-btn">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="settings-tabs" style="display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px;">
+                    <button class="tab-btn active" data-target="mqtt-config">MQTT</button>
+                    <button class="tab-btn" data-target="tuya-config">涂鸦智能</button>
+                    <button class="tab-btn" data-target="xiaomi-config">米家 MIoT</button>
+                    <button class="tab-btn" data-target="system-config">通用</button>
+                </div>
+
+                <form id="settingsForm">
+                    <!-- MQTT 配置 -->
+                    <div id="mqtt-config" class="config-section active">
+                        <div class="form-group">
+                            <label>Broker 地址</label>
+                            <input type="text" id="mqtt_broker" placeholder="broker.emqx.io">
+                        </div>
+                        <div class="form-group">
+                            <label>端口</label>
+                            <input type="number" id="mqtt_port" placeholder="1883">
+                        </div>
+                        <div class="form-group">
+                            <label>用户名 (可选)</label>
+                            <input type="text" id="mqtt_username">
+                        </div>
+                        <div class="form-group">
+                            <label>密码 (可选)</label>
+                            <input type="password" id="mqtt_password">
+                        </div>
+                    </div>
+
+                    <!-- 涂鸦配置 -->
+                    <div id="tuya-config" class="config-section" style="display: none;">
+                        <div class="alert-info" style="background: rgba(0, 242, 255, 0.1); border: 1px solid rgba(0, 242, 255, 0.2); padding: 10px; border-radius: 8px; margin-bottom: 15px; font-size: 0.9em; color: var(--text-secondary);">
+                            <i class="fas fa-info-circle"></i> <strong>如何连接真实设备？</strong><br>
+                            1. 在 <a href="https://iot.tuya.com/" target="_blank" style="color: var(--primary-color);">Tuya IoT 平台</a> 创建云开发项目。<br>
+                            2. 在项目中 <strong>"关联设备"</strong> -> <strong>"关联 App 账号"</strong>，扫描关联您的 "涂鸦智能" 或 "智能生活" App。<br>
+                            3. 填写下方的授权信息，即可控制 App 中的真实硬件。
+                        </div>
+                        <div class="form-group">
+                            <label style="display: flex; align-items: center; gap: 10px;">
+                                <input type="checkbox" id="tuya_enabled" style="width: auto;"> 启用涂鸦云连接
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label>Access ID</label>
+                            <input type="text" id="tuya_access_id">
+                        </div>
+                        <div class="form-group">
+                            <label>Access Key</label>
+                            <input type="password" id="tuya_access_key">
+                        </div>
+                        <div class="form-group">
+                            <label>用户 ID</label>
+                            <input type="text" id="tuya_user_id">
+                        </div>
+                        <div class="form-group">
+                            <label>地区 (Region)</label>
+                            <select id="tuya_region">
+                                <option value="cn">中国 (CN)</option>
+                                <option value="us">美洲 (US)</option>
+                                <option value="eu">欧洲 (EU)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- 米家配置 -->
+                    <div id="xiaomi-config" class="config-section" style="display: none;">
+                        <div class="form-group">
+                            <label style="display: flex; align-items: center; gap: 10px;">
+                                <input type="checkbox" id="xiaomi_enabled" style="width: auto;"> 启用米家连接
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label>小米账号</label>
+                            <input type="text" id="xiaomi_username">
+                        </div>
+                        <div class="form-group">
+                            <label>密码</label>
+                            <input type="password" id="xiaomi_password">
+                        </div>
+                    </div>
+
+                    <!-- 通用配置 -->
+                    <div id="system-config" class="config-section" style="display: none;">
+                        <div class="form-group">
+                            <label>运行模式</label>
+                            <select id="system_mode">
+                                <option value="simulation">完全模拟 (Simulation)</option>
+                                <option value="real">真实硬件 (Real Hardware)</option>
+                            </select>
+                            <small style="color: var(--text-muted); display: block; margin-top: 5px;">
+                                切换到“真实硬件”模式将尝试连接实际物理设备。
+                            </small>
+                        </div>
+                    </div>
+
+                    <div class="form-actions" style="margin-top: 20px;">
+                        <button type="submit" class="btn btn-primary" style="width: 100%;">保存配置并重启服务</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 登录模态框 (默认显示) -->
+    <div id="loginModal" class="modal" style="display: flex;">
+        <div class="modal-content" style="max-width: 400px;">
+            <div class="modal-header">
+                <h3><i class="fas fa-lock"></i> 系统登录</h3>
+            </div>
+            <div class="modal-body">
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label for="username">用户名</label>
+                        <input type="text" id="username" placeholder="请输入用户名 (admin)" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="password">密码</label>
+                        <input type="password" id="password" placeholder="请输入密码 (admin123)" required>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary" style="width: 100%;">登录</button>
+                    </div>
+                    <p style="text-align: center; margin-top: 10px; font-size: 0.9em; color: var(--text-secondary);">
+                        默认账号: admin / admin123
+                    </p>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- 头部导航 -->
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-home"></i>
+                <h1>智能家居</h1>
+            </div>
+            <nav class="nav">
+                <button class="nav-btn active" data-tab="devices">
+                    <i class="fas fa-lightbulb"></i>
+                    设备管理
+                </button>
+                <button class="nav-btn" data-tab="scenes">
+                    <i class="fas fa-magic"></i>
+                    场景控制
+                </button>
+                <button class="nav-btn" data-tab="energy">
+                    <i class="fas fa-chart-line"></i>
+                    能耗监控
+                </button>
+                <button class="nav-btn" data-tab="ai-lab">
+                    <i class="fas fa-brain"></i>
+                    AI 实验室
+                </button>
+            </nav>
+            <div class="user-info" style="margin-left: auto; display: flex; align-items: center; gap: 10px;">
+                <span id="currentUser" style="color: var(--text-primary);"></span>
+                <button id="logoutBtn" class="btn btn-sm btn-secondary">退出</button>
+            </div>
+        </header>
+
+        <!-- 主要内容区域 -->
+        <main class="main-content">
+            <!-- 边缘计算与硬件状态栏 -->
+            <div class="system-status-bar" id="systemStatusBar" style="display: flex; background: rgba(0, 255, 255, 0.05); padding: 12px 20px; margin-bottom: 25px; border-radius: 12px; border: 1px solid rgba(0, 255, 255, 0.2); justify-content: space-between; align-items: center; backdrop-filter: blur(5px);">
+                <div class="status-item" style="display: flex; align-items: center; gap: 10px;">
+                    <i class="fas fa-microchip" style="color: var(--primary-color);"></i> 
+                    <span style="font-weight: 500;">边缘计算节点:</span>
+                    <span id="edgeNodeInfo" style="color: var(--text-secondary);">检测中...</span>
+                </div>
+                <div class="status-item" style="display: flex; align-items: center; gap: 10px;">
+                    <i class="fas fa-network-wired" style="color: var(--accent-color);"></i>
+                    <span style="font-weight: 500;">硬件连接:</span>
+                    <span id="hardwareStatus" style="color: var(--text-secondary);">检测中...</span>
+                </div>
+            </div>
+
+            <!-- 设备管理页面 -->
+            <div id="devices" class="tab-content active">
+                <div class="content-header">
+                    <h2>设备管理</h2>
+                    <div class="header-actions">
+                        <button class="btn btn-secondary" id="systemSettingsBtn" style="background: rgba(255, 255, 255, 0.1);">
+                            <i class="fas fa-cog"></i>
+                        </button>
+                        <button class="btn btn-primary" id="addDeviceBtn">
+                            <i class="fas fa-plus"></i>
+                            添加设备
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="devices-grid" id="devicesGrid">
+                    <!-- 设备卡片将通过JavaScript动态生成 -->
+                    <!-- 联邦学习模块已移至 AI 实验室 -->
+                </div>
+            </div>
+
+            <!-- 场景控制页面 -->
+            <div id="scenes" class="tab-content">
+                <div class="content-header">
+                    <h2>场景控制</h2>
+                    <button class="btn btn-primary" id="createSceneBtn">
+                        <i class="fas fa-plus"></i>
+                        创建场景
+                    </button>
+                </div>
+                
+                <div class="scenes-grid" id="scenesGrid">
+                    <!-- 场景卡片将通过JavaScript动态生成 -->
+                </div>
+            </div>
+
+            <!-- 能耗监控页面 -->
+            <div id="energy" class="tab-content">
+                <div class="content-header">
+                    <h2>能耗监控</h2>
+                    <button class="btn btn-secondary" id="refreshEnergyBtn">
+                        <i class="fas fa-sync-alt"></i>
+                        刷新数据
+                    </button>
+                </div>
+                
+                <div class="energy-dashboard">
+                    <div class="energy-card">
+                        <div class="energy-icon">
+                            <i class="fas fa-bolt"></i>
+                        </div>
+                        <div class="energy-info">
+                            <h3>总能耗</h3>
+                            <p class="energy-value" id="totalEnergy">0 W</p>
+                        </div>
+                    </div>
+                    
+                    <div class="energy-list" id="energyList">
+                        <!-- 设备能耗列表将通过JavaScript动态生成 -->
+                    </div>
+                </div>
+            </div>
+            <!-- AI 实验室页面 -->
+            <div id="ai-lab" class="tab-content">
+                <div class="content-header">
+                    <h2>AI 智能实验室</h2>
+                </div>
+                
+                <div class="ai-container">
+                    <!-- 1. 行为序列分析 -->
+                    <div class="card ai-card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-user-clock"></i> 用户行为习惯学习 (LSTM)</h3>
+                            <button class="btn btn-sm btn-outline-primary" id="refreshBehaviorBtn" title="模拟新的一天数据">
+                                <i class="fas fa-sync-alt"></i>
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <p class="ai-desc">
+                                对比传统规则引擎与 LSTM 深度学习模型对用户行为的理解。
+                                AI 模型能捕捉平滑的概率分布，更符合真实生活习惯。
+                            </p>
+                            <div class="chart-container">
+                                <canvas id="behaviorChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. 多目标能耗优化 -->
+                    <div class="card ai-card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-leaf"></i> 多目标能耗优化系统</h3>
+                        </div>
+                        <div class="card-body">
+                            <p class="ai-desc">
+                                目标函数: <code>Min(Energy_Cost) + Max(User_Comfort)</code><br>
+                                在保证舒适度的前提下，动态寻找最优设备配置。
+                            </p>
+                            
+                            <div class="optimization-controls">
+                                <div class="input-group">
+                                    <label>目标温度 (℃):</label>
+                                    <input type="number" id="targetTemp" value="24" min="16" max="30">
+                                </div>
+                                <div class="input-group">
+                                    <label>目标亮度 (%):</label>
+                                    <input type="number" id="targetBright" value="80" min="0" max="100">
+                                </div>
+                                <button class="btn btn-primary" id="runOptimizationBtn">
+                                    <i class="fas fa-calculator"></i> 开始 AI 优化
+                                </button>
+                            </div>
+
+                            <div id="optimizationResults" class="optimization-results" style="display: none;">
+                                <div class="result-grid">
+                                    <div class="result-item original">
+                                        <h4>原始方案</h4>
+                                        <p>能耗: <span id="origPower">0</span> W</p>
+                                        <p>舒适度: 100%</p>
+                                    </div>
+                                    <div class="result-item arrow">
+                                        <i class="fas fa-arrow-right"></i>
+                                    </div>
+                                    <div class="result-item optimized">
+                                        <h4>AI 优化方案</h4>
+                                        <p>能耗: <span id="optPower">0</span> W</p>
+                                        <p>舒适度: <span id="optComfort">0</span>%</p>
+                                        <p>建议温度: <span id="optTemp">0</span>℃</p>
+                                        <p>建议亮度: <span id="optBright">0</span>%</p>
+                                    </div>
+                                </div>
+                                <div class="savings-badge">
+                                    节省能耗 <span id="savingsPercent">0</span>%
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3. 联邦学习隐私保护 -->
+                    <div class="card ai-card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-shield-alt"></i> 联邦学习 (Federated Learning)</h3>
+                        </div>
+                        <div class="card-body">
+                            <p class="ai-desc">
+                                <strong>隐私保护核心技术：</strong> 数据不出本地，仅上传模型参数。<br>
+                                多个客户端本地训练 -> 加密上传参数 -> 服务端聚合 -> 全局模型更新
+                            </p>
+                            
+                            <div class="fl-demo-container">
+                                <div class="fl-status-panel">
+                                    <div class="status-item">
+                                        <span class="label">客户端 ID:</span>
+                                        <span id="flClientId" class="value">未注册</span>
+                                    </div>
+                                    <div class="status-item">
+                                        <span class="label">当前轮次:</span>
+                                        <span id="flRound" class="value">0</span>
+                                    </div>
+                                    <div class="status-item">
+                                        <span class="label">模型状态:</span>
+                                        <span id="flModelStatus" class="value status-idle">空闲</span>
+                                    </div>
+                                </div>
+
+                                <div class="fl-visualization">
+                                    <div class="fl-node client">
+                                        <i class="fas fa-laptop-house"></i>
+                                        <span>本地设备</span>
+                                        <div class="fl-progress" id="localTrainProgress"></div>
+                                    </div>
+                                    <div class="fl-arrow right" id="uploadArrow">
+                                        <i class="fas fa-long-arrow-alt-right"></i>
+                                        <span class="arrow-label">参数上传</span>
+                                    </div>
+                                    <div class="fl-node server">
+                                        <i class="fas fa-server"></i>
+                                        <span>云端聚合</span>
+                                    </div>
+                                    <div class="fl-arrow left" id="downloadArrow">
+                                        <i class="fas fa-long-arrow-alt-left"></i>
+                                        <span class="arrow-label">模型更新</span>
+                                    </div>
+                                </div>
+
+                                <div class="fl-controls">
+                                    <button class="btn btn-primary" id="startFLBtn">
+                                        <i class="fas fa-play"></i> 启动本地训练
+                                    </button>
+                                    <button class="btn btn-secondary" id="aggregateFLBtn" disabled>
+                                        <i class="fas fa-users-cog"></i> 触发服务端聚合
+                                    </button>
+                                </div>
+                                
+                                <div class="fl-logs" id="flLogs">
+                                    <!-- 日志输出 -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- 添加设备模态框 -->
+    <div id="addDeviceModal" class="modal">
+        <div class="modal-content" style="max-width: 600px;">
+            <div class="modal-header">
+                <h3>添加设备</h3>
+                <span class="close" id="closeAddDevice">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="modal-tabs" style="margin-bottom: 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.1);">
+                    <button class="tab-btn active" onclick="app.switchAddDeviceTab('manual')" style="background: none; border: none; color: var(--text-secondary); padding: 10px 20px; cursor: pointer; border-bottom: 2px solid transparent;">手动添加</button>
+                    <button class="tab-btn" onclick="app.switchAddDeviceTab('cloud')" style="background: none; border: none; color: var(--text-secondary); padding: 10px 20px; cursor: pointer; border-bottom: 2px solid transparent;">接入第三方生态</button>
+                </div>
+
+                <!-- 手动添加面板 -->
+                <div id="manualAddPanel">
+                    <form id="addDeviceForm">
+                        <div class="form-group">
+                            <label for="deviceType">设备类型</label>
+                            <select id="deviceType" required>
+                                <option value="">请选择设备类型</option>
+                                <option value="智能灯泡">智能灯泡</option>
+                                <option value="智能插座">智能插座</option>
+                                <option value="智能门锁">智能门锁</option>
+                                <option value="智能空调">智能空调</option>
+                                <option value="扫地机器人">扫地机器人</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="deviceId">设备ID</label>
+                            <input type="text" id="deviceId" placeholder="请输入设备ID" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="deviceProtocol">连接协议</label>
+                            <select id="deviceProtocol" required>
+                                <option value="virtual">虚拟仿真 (Virtual)</option>
+                                <option value="mqtt">MQTT (真实硬件)</option>
+                                <option value="harmony">鸿蒙智联 (HarmonyOS)</option>
+                            </select>
+                        </div>
+                        <div class="form-actions">
+                            <button type="button" class="btn btn-secondary" id="cancelAddDevice">取消</button>
+                            <button type="submit" class="btn btn-primary">添加设备</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- 云端同步面板 -->
+                <div id="cloudSyncPanel" style="display: none;">
+                    <p style="color: var(--text-secondary); margin-bottom: 20px;">
+                        请选择您已有的智能家居平台，系统将自动发现并同步设备。
+                    </p>
+                    
+                    <div class="ecosystem-grid">
+                        <div class="ecosystem-card" data-provider="tuya">
+                            <i class="fas fa-cube" style="color: #ff5900;"></i>
+                            <h4>涂鸦智能 (Tuya)</h4>
+                            <p>支持 80% 的市面智能电器</p>
+                        </div>
+                        <div class="ecosystem-card" data-provider="xiaomi">
+                            <i class="fas fa-home" style="color: #3bb300;"></i>
+                            <h4>米家 (Mi Home)</h4>
+                            <p>支持小米生态链设备</p>
+                        </div>
+                        <div class="ecosystem-card" data-provider="homekit">
+                            <i class="fab fa-apple" style="color: #999;"></i>
+                            <h4>HomeKit</h4>
+                            <p>支持 Apple 家庭应用设备</p>
+                        </div>
+                    </div>
+
+                    <div id="syncProgress" style="display: none; margin-top: 20px;">
+                        <div class="fl-progress" style="height: 4px; background: rgba(255,255,255,0.1);">
+                            <div id="syncProgressBar" style="width: 0%; height: 100%; background: var(--primary-color); transition: width 0.3s;"></div>
+                        </div>
+                        <p id="syncStatus" style="text-align: center; margin-top: 10px; font-size: 0.9em;">正在连接云端...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 创建场景模态框 -->
+    <div id="createSceneModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>创建新场景</h3>
+                <span class="close" id="closeCreateScene">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="createSceneForm">
+                    <div class="form-group">
+                        <label for="sceneName">场景名称</label>
+                        <input type="text" id="sceneName" placeholder="请输入场景名称" required>
+                    </div>
+                    <div class="form-group">
+                        <label>选择设备和操作</label>
+                        <div id="sceneDevices" class="scene-devices">
+                            <!-- 设备选择列表将通过JavaScript动态生成 -->
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" id="cancelCreateScene">取消</button>
+                        <button type="submit" class="btn btn-primary">创建场景</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 设备控制模态框 -->
+    <div id="deviceControlModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="controlModalTitle">设备控制</h3>
+                <span class="close" id="closeDeviceControl">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div id="deviceControls">
+                    <!-- 设备控制界面将通过JavaScript动态生成 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

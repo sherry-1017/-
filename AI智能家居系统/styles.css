@@ -1,0 +1,1025 @@
+:root {
+    --primary-color: #00f2ff;
+    --primary-hover: #00c6ff;
+    --secondary-color: #7000ff;
+    --accent-color: #ff0055;
+    --bg-color: #0b1120;
+    --bg-gradient: radial-gradient(circle at top right, #1e1b4b, #0b1120);
+    --card-bg: rgba(30, 41, 59, 0.7);
+    --card-border: 1px solid rgba(255, 255, 255, 0.1);
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    --shadow-glow: 0 0 15px rgba(0, 242, 255, 0.3);
+    --radius-md: 12px;
+    --radius-lg: 20px;
+    --font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: var(--font-family);
+    background: var(--bg-color);
+    background-image: var(--bg-gradient);
+    color: var(--text-main);
+    min-height: 100vh;
+    line-height: 1.6;
+}
+
+/* 滚动条美化 */
+::-webkit-scrollbar {
+    width: 8px;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+/* 头部导航 */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 30px;
+    background: rgba(15, 23, 42, 0.6);
+    backdrop-filter: blur(12px);
+    border-radius: var(--radius-lg);
+    border: var(--card-border);
+    margin-bottom: 30px;
+    box-shadow: var(--shadow-lg);
+    position: sticky;
+    top: 20px;
+    z-index: 100;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--primary-color);
+}
+
+.logo i {
+    font-size: 1.8rem;
+    filter: drop-shadow(0 0 5px var(--primary-color));
+}
+
+.logo h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    background: linear-gradient(to right, #fff, #94a3b8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.nav {
+    display: flex;
+    gap: 10px;
+    background: rgba(0, 0, 0, 0.2);
+    padding: 5px;
+    border-radius: var(--radius-md);
+}
+
+.nav-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.3s ease;
+}
+
+.nav-btn:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.nav-btn.active {
+    background: var(--primary-color);
+    color: #000;
+    font-weight: 600;
+    box-shadow: var(--shadow-glow);
+}
+
+/* 主要内容区域 */
+.tab-content {
+    display: none;
+    animation: fadeIn 0.4s ease;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.content-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.header-actions {
+    display: flex;
+    gap: 15px;
+}
+
+.content-header h2 {
+    font-size: 1.8rem;
+    font-weight: 600;
+}
+
+/* 按钮样式 */
+.btn {
+    padding: 10px 20px;
+    border-radius: 8px;
+    border: none;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.3s ease;
+}
+
+.btn-primary {
+    background: var(--primary-color);
+    color: #000;
+    box-shadow: 0 0 10px rgba(0, 242, 255, 0.2);
+}
+
+.btn-primary:hover {
+    background: var(--primary-hover);
+    box-shadow: 0 0 20px rgba(0, 242, 255, 0.4);
+    transform: translateY(-2px);
+}
+
+.btn-secondary {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+.btn-sm {
+    padding: 6px 12px;
+    font-size: 0.85rem;
+}
+
+/* 设备网格 */
+.devices-grid, .scenes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+}
+
+/* 卡片通用样式 */
+.card {
+    background: var(--card-bg);
+    border: var(--card-border);
+    border-radius: var(--radius-md);
+    padding: 20px;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(10px);
+    position: relative;
+    overflow: hidden;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    border-color: rgba(0, 242, 255, 0.3);
+    box-shadow: var(--shadow-lg), 0 0 20px rgba(0, 242, 255, 0.1);
+}
+
+/* 设备卡片 */
+.device-card .card-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.device-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-muted);
+    transition: all 0.3s ease;
+}
+
+.device-card.active .device-icon {
+    background: rgba(0, 242, 255, 0.1);
+    color: var(--primary-color);
+    box-shadow: 0 0 15px rgba(0, 242, 255, 0.2);
+}
+
+/* Device specific icon colors */
+.device-card.active .device-icon.bulb { color: #ffd700; background: rgba(255, 215, 0, 0.1); box-shadow: 0 0 15px rgba(255, 215, 0, 0.2); }
+.device-card.active .device-icon.socket { color: #2ecc71; background: rgba(46, 204, 113, 0.1); box-shadow: 0 0 15px rgba(46, 204, 113, 0.2); }
+.device-card.active .device-icon.lock { color: #e74c3c; background: rgba(231, 76, 60, 0.1); box-shadow: 0 0 15px rgba(231, 76, 60, 0.2); }
+.device-card.active .device-icon.ac { color: #3498db; background: rgba(52, 152, 219, 0.1); box-shadow: 0 0 15px rgba(52, 152, 219, 0.2); }
+.device-card.active .device-icon.robot { color: #9b59b6; background: rgba(155, 89, 182, 0.1); box-shadow: 0 0 15px rgba(155, 89, 182, 0.2); }
+
+
+.device-info h3 {
+    font-size: 1.1rem;
+    margin-bottom: 4px;
+}
+
+.device-info p {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+.device-switch {
+    margin-left: auto;
+}
+
+/* 开关样式 */
+.switch {
+    position: relative;
+    display: inline-block;
+    width: 50px;
+    height: 26px;
+}
+
+.switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(255, 255, 255, 0.1);
+    transition: .4s;
+    border-radius: 34px;
+}
+
+.slider:before {
+    position: absolute;
+    content: "";
+    height: 20px;
+    width: 20px;
+    left: 3px;
+    bottom: 3px;
+    background-color: white;
+    transition: .4s;
+    border-radius: 50%;
+}
+
+input:checked + .slider {
+    background-color: var(--primary-color);
+}
+
+input:checked + .slider:before {
+    transform: translateX(24px);
+}
+
+/* 能耗面板 */
+.energy-dashboard {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 25px;
+}
+
+.energy-card {
+    background: linear-gradient(135deg, rgba(6, 182, 212, 0.1), rgba(59, 130, 246, 0.1));
+    border: 1px solid rgba(6, 182, 212, 0.3);
+    border-radius: var(--radius-md);
+    padding: 30px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    height: 300px;
+}
+
+.energy-icon {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: rgba(6, 182, 212, 0.2);
+    color: #06b6d4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    margin-bottom: 20px;
+    box-shadow: 0 0 20px rgba(6, 182, 212, 0.3);
+}
+
+.energy-value {
+    font-size: 3rem;
+    font-weight: 700;
+    color: #fff;
+    margin-top: 10px;
+    text-shadow: 0 0 10px rgba(6, 182, 212, 0.5);
+}
+
+.energy-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 15px;
+}
+
+.energy-item {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: var(--radius-md);
+    padding: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.energy-item-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.energy-item-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.05);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+}
+
+.energy-item-value {
+    font-weight: 600;
+    color: var(--primary-color);
+}
+
+/* 模态框 */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(5px);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+}
+
+.modal.show {
+    display: flex;
+    animation: fadeIn 0.3s ease;
+}
+
+.modal-content {
+    background: #1e293b;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: var(--radius-lg);
+    width: 90%;
+    max-width: 500px;
+    padding: 25px;
+    box-shadow: var(--shadow-lg), 0 0 30px rgba(0, 0, 0, 0.3);
+    position: relative;
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.close {
+    font-size: 1.5rem;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: color 0.3s;
+}
+
+.close:hover {
+    color: #fff;
+}
+
+/* 表单样式 */
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.form-group input, .form-group select {
+    width: 100%;
+    padding: 12px;
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    color: #fff;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+}
+
+.form-group input:focus, .form-group select:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(0, 242, 255, 0.1);
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 30px;
+}
+
+/* AI 实验室样式 */
+.ai-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 25px;
+}
+
+.ai-card {
+    min-height: 400px;
+    display: flex;
+    flex-direction: column;
+}
+
+.ai-card .card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.ai-card .card-header i {
+    color: var(--primary-color);
+    font-size: 1.2rem;
+}
+
+.ai-desc {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    margin-bottom: 20px;
+    line-height: 1.5;
+}
+
+.chart-container {
+    flex: 1;
+    position: relative;
+    min-height: 250px;
+}
+
+/* 优化控制面板 */
+.optimization-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-bottom: 20px;
+    background: rgba(0, 0, 0, 0.2);
+    padding: 15px;
+    border-radius: 8px;
+}
+
+.optimization-controls .btn {
+    grid-column: 1 / -1;
+}
+
+.optimization-results {
+    background: rgba(0, 242, 255, 0.05);
+    border: 1px solid rgba(0, 242, 255, 0.2);
+    border-radius: 8px;
+    padding: 15px;
+    animation: fadeIn 0.5s ease;
+}
+
+.result-grid {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.result-item {
+    text-align: center;
+}
+
+.result-item h4 {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    margin-bottom: 5px;
+}
+
+.result-item p {
+    font-weight: 600;
+    font-size: 1.1rem;
+}
+
+.arrow {
+    color: var(--primary-color);
+    font-size: 1.5rem;
+}
+
+.savings-badge {
+    background: var(--primary-color);
+    color: #000;
+    text-align: center;
+    padding: 5px;
+    border-radius: 4px;
+    font-weight: 700;
+    font-size: 0.9rem;
+}
+
+/* 联邦学习样式 */
+.fl-status-panel {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    background: rgba(0, 0, 0, 0.2);
+    padding: 10px;
+    border-radius: 8px;
+}
+
+.status-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.status-item .label {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+.status-item .value {
+    font-weight: 600;
+    color: var(--text-main);
+}
+
+.value.status-idle { color: var(--text-muted); }
+.value.status-training { color: var(--primary-color); }
+.value.status-uploaded { color: #2ecc71; }
+
+.fl-visualization {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 30px 0;
+    padding: 0 20px;
+}
+
+.fl-node {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    position: relative;
+    width: 80px;
+}
+
+.fl-node i {
+    font-size: 2.5rem;
+    color: var(--text-muted);
+    transition: all 0.3s;
+}
+
+.fl-node.client i { color: var(--primary-color); }
+.fl-node.server i { color: var(--secondary-color); }
+
+.fl-progress {
+    width: 100%;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-top: 5px;
+}
+
+.fl-progress-bar {
+    width: 0%;
+    height: 100%;
+    background: var(--primary-color);
+    transition: width 0.3s;
+}
+
+.fl-arrow {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: rgba(255, 255, 255, 0.1);
+    font-size: 1.5rem;
+    margin: 0 20px;
+    transition: all 0.3s;
+}
+
+.fl-arrow.active {
+    color: var(--primary-color);
+    animation: pulse 1.5s infinite;
+}
+
+.fl-logs {
+    height: 120px;
+    overflow-y: auto;
+    background: #000;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    padding: 10px;
+    font-family: monospace;
+    font-size: 0.85rem;
+    color: #0f0;
+    margin-top: 15px;
+}
+
+.fl-logs p {
+    margin-bottom: 4px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    padding-bottom: 2px;
+}
+
+@keyframes pulse {
+    0% { opacity: 0.3; transform: scale(0.95); }
+    50% { opacity: 1; transform: scale(1.05); }
+    100% { opacity: 0.3; transform: scale(0.95); }
+}
+
+/* 响应式调整 */
+@media (max-width: 768px) {
+    .header {
+        flex-direction: column;
+        gap: 20px;
+        padding: 15px;
+    }
+    
+    .nav {
+        width: 100%;
+        overflow-x: auto;
+        padding-bottom: 10px;
+    }
+    
+    .nav-btn {
+        flex: 0 0 auto;
+    }
+    
+    .energy-dashboard {
+        grid-template-columns: 1fr;
+    }
+    
+    .optimization-controls {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* 第三方生态卡片样式 */
+.ecosystem-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.ecosystem-card {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.ecosystem-card:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: var(--primary-color);
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+}
+
+.ecosystem-card i {
+    font-size: 2.5rem;
+    margin-bottom: 5px;
+    transition: transform 0.3s ease;
+}
+
+.ecosystem-card:hover i {
+    transform: scale(1.1);
+}
+
+.ecosystem-card h4 {
+    font-size: 1rem;
+    color: var(--text-main);
+    font-weight: 600;
+}
+
+.ecosystem-card p {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    line-height: 1.2;
+}
+
+/* =========================================
+   UI Optimization - Modern Card Design
+   ========================================= */
+
+/* Device Card Container */
+.device-card {
+    background: rgba(30, 41, 59, 0.6) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-radius: 20px !important;
+    padding: 24px !important;
+    position: relative;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 200px;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    overflow: hidden;
+}
+
+.device-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.device-card:hover {
+    background: rgba(30, 41, 59, 0.8) !important;
+    transform: translateY(-8px) !important;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04), 0 0 20px rgba(0, 242, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.2) !important;
+}
+
+.device-card.active {
+    border-color: rgba(0, 242, 255, 0.4) !important;
+    background: linear-gradient(145deg, rgba(30, 41, 59, 0.95), rgba(0, 242, 255, 0.08)) !important;
+}
+
+.device-card.active::before {
+    opacity: 1;
+}
+
+/* Card Top Section */
+.card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 20px;
+}
+
+/* Device Icon */
+.device-icon {
+    width: 56px !important;
+    height: 56px !important;
+    border-radius: 16px !important;
+    background: rgba(255, 255, 255, 0.05) !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem !important;
+    color: var(--text-muted) !important;
+    transition: all 0.4s ease !important;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+
+.device-card:hover .device-icon {
+    transform: scale(1.05);
+    background: rgba(255, 255, 255, 0.1) !important;
+}
+
+/* Active State Icons */
+.device-card.active .device-icon {
+    background: rgba(0, 242, 255, 0.15) !important;
+    color: var(--primary-color) !important;
+    box-shadow: 0 0 20px rgba(0, 242, 255, 0.3), inset 0 0 0 1px rgba(0, 242, 255, 0.2) !important;
+}
+
+.device-card.active .device-icon.bulb { color: #ffd700 !important; background: rgba(255, 215, 0, 0.15) !important; box-shadow: 0 0 20px rgba(255, 215, 0, 0.3), inset 0 0 0 1px rgba(255, 215, 0, 0.2) !important; }
+.device-card.active .device-icon.socket { color: #2ecc71 !important; background: rgba(46, 204, 113, 0.15) !important; box-shadow: 0 0 20px rgba(46, 204, 113, 0.3), inset 0 0 0 1px rgba(46, 204, 113, 0.2) !important; }
+.device-card.active .device-icon.lock { color: #e74c3c !important; background: rgba(231, 76, 60, 0.15) !important; box-shadow: 0 0 20px rgba(231, 76, 60, 0.3), inset 0 0 0 1px rgba(231, 76, 60, 0.2) !important; }
+.device-card.active .device-icon.ac { color: #3498db !important; background: rgba(52, 152, 219, 0.15) !important; box-shadow: 0 0 20px rgba(52, 152, 219, 0.3), inset 0 0 0 1px rgba(52, 152, 219, 0.2) !important; }
+.device-card.active .device-icon.robot { color: #9b59b6 !important; background: rgba(155, 89, 182, 0.15) !important; box-shadow: 0 0 20px rgba(155, 89, 182, 0.3), inset 0 0 0 1px rgba(155, 89, 182, 0.2) !important; }
+
+/* Badges */
+.device-badges {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    align-items: flex-end;
+}
+
+.protocol-badge {
+    font-size: 0.75rem;
+    padding: 4px 10px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-muted);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(4px);
+    font-weight: 500;
+    letter-spacing: 0.5px;
+}
+
+.protocol-badge.harmony { background: rgba(255, 0, 85, 0.1); color: #ff0055; border-color: rgba(255, 0, 85, 0.2); }
+.protocol-badge.tuya { background: rgba(255, 89, 0, 0.1); color: #ff5900; border-color: rgba(255, 89, 0, 0.2); }
+.protocol-badge.xiaomi { background: rgba(59, 179, 0, 0.1); color: #3bb300; border-color: rgba(59, 179, 0, 0.2); }
+.protocol-badge.mqtt { background: rgba(64, 224, 208, 0.1); color: #40e0d0; border-color: rgba(64, 224, 208, 0.2); }
+
+.provider-icon {
+    font-size: 1.2rem;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+}
+
+/* Device Content */
+.device-content {
+    flex-grow: 1;
+}
+
+.device-content h3 {
+    font-size: 1.25rem !important;
+    font-weight: 700 !important;
+    margin-bottom: 4px !important;
+    color: var(--text-main);
+    letter-spacing: 0.5px;
+}
+
+.device-id {
+    font-size: 0.85rem !important;
+    color: var(--text-muted) !important;
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    opacity: 0.6;
+    margin-bottom: 12px;
+}
+
+.device-extra {
+    font-size: 0.9rem !important;
+    color: var(--primary-color) !important;
+    background: rgba(0, 242, 255, 0.05);
+    padding: 6px 12px;
+    border-radius: 8px;
+    display: inline-block;
+    border: 1px solid rgba(0, 242, 255, 0.1);
+}
+
+/* Footer & Controls */
+.device-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.status-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.status-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #475569;
+    box-shadow: 0 0 0 2px rgba(71, 85, 105, 0.2);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.status-dot.on {
+    background: #00f2ff;
+    box-shadow: 0 0 10px #00f2ff, 0 0 0 2px rgba(0, 242, 255, 0.2);
+}
+
+.status-text {
+    font-size: 0.95rem;
+    color: var(--text-muted);
+    font-weight: 500;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 10px;
+}
+
+.icon-btn {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--text-muted);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.icon-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.icon-btn:active {
+    transform: translateY(0);
+}
+
+.power-btn:hover {
+    background: rgba(46, 204, 113, 0.15);
+    color: #2ecc71;
+    border-color: rgba(46, 204, 113, 0.3);
+}
+
+.power-btn.active {
+    background: linear-gradient(135deg, #2ecc71, #27ae60);
+    color: white;
+    box-shadow: 0 4px 15px rgba(46, 204, 113, 0.4);
+    border: none;
+}
+
+.power-btn.active:hover {
+    box-shadow: 0 6px 20px rgba(46, 204, 113, 0.5);
+}
+
+.settings-btn:hover {
+    background: rgba(52, 152, 219, 0.15);
+    color: #3498db;
+    border-color: rgba(52, 152, 219, 0.3);
+}
+
+.delete-btn:hover {
+    background: rgba(231, 76, 60, 0.15);
+    color: #e74c3c;
+    border-color: rgba(231, 76, 60, 0.3);
+}

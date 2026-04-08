@@ -1,0 +1,116 @@
+智能家居系统Web版代码架构说明
+
+=== 后端核心类 (app.py) ===
+
+1. SmartDevice 类
+智能设备的基类，封装了所有智能设备的通用属性和方法：
+属性：
+- device_type：设备类型（"智能灯泡"、"智能插座"、"智能门锁"）
+- device_id：设备唯一标识符
+- status：设备开关状态（False=关闭，True=开启）
+- power_consumption：设备功率消耗
+- on_time：设备累计开启时间
+- last_status_change_time：上次状态改变时间戳
+方法：
+- turn_on()：开启设备并记录状态改变时间
+- turn_off()：关闭设备并更新累计开启时间
+- get_power_consumption()：获取当前功率消耗
+- to_dict()：将设备信息转换为字典格式（用于API响应）
+
+2. SmartBulb 类
+继承自SmartDevice，专门表示智能灯泡设备：
+属性：
+- brightness：灯泡亮度（0-99范围）
+方法：
+- set_brightness(brightness)：设置灯泡亮度
+- to_dict()：重写父类方法，包含亮度信息
+
+3. SmartSocket 类
+继承自SmartDevice，表示智能插座设备。
+使用父类的所有属性和方法，无额外特定功能。
+
+4. SmartLock 类
+继承自SmartDevice，表示智能门锁设备：
+方法：
+- lock()：锁定门锁
+- unlock()：解锁门锁
+
+5. SmartHomeSystem 类
+智能家居系统的核心管理类，负责设备管理、场景控制、能耗计算等：
+属性：
+- devices：存储所有设备的字典
+- user_behavior_data：用户行为数据收集
+- scenes：场景配置存储
+- total_energy_consumed：系统总能耗
+方法：
+- add_device(device)：添加设备到系统
+- get_device_by_id(device_id)：根据ID获取设备
+- execute_action(device_id, action, **kwargs)：执行设备操作
+- create_scene(scene_name, device_actions)：创建新场景
+- activate_scene(scene_name)：激活指定场景
+- calculate_energy_consumption()：计算系统能耗
+- collect_behavior_data()：收集用户行为数据
+- predict_user_action()：预测用户操作
+
+=== Web服务层 (Flask API) ===
+
+6. Flask应用路由
+提供RESTful API接口，连接前端和后端逻辑：
+
+主要API端点：
+- GET /：返回主页面HTML
+- GET /<path:filename>：提供静态文件服务
+- GET /api/devices：获取所有设备信息
+- POST /api/devices：添加新设备
+- POST /api/devices/control：控制设备操作
+- GET /api/scenes：获取所有场景
+- POST /api/scenes：创建新场景
+- POST /api/scenes/<id>/activate：激活场景
+- GET /api/energy：获取能耗数据
+- POST /api/behavior：收集用户行为数据
+- GET /api/prediction/<user_id>：获取用户行为预测
+
+=== 前端架构 ===
+
+7. HTML结构 (index.html)
+- 响应式布局设计
+- 科技风格的界面框架
+- 模态框组件用于设备和场景管理
+- 三个主要功能区域：设备管理、场景控制、能耗监控
+
+8. CSS样式 (styles.css)
+- 科技风格主题：蓝紫色配色方案
+- 动态效果：发光动画、数据流动画、悬停特效
+- 响应式设计：适配不同屏幕尺寸
+- 现代UI元素：毛玻璃效果、渐变背景、阴影层次
+
+9. JavaScript交互 (script.js)
+前端交互逻辑和API通信：
+主要功能模块：
+- 设备管理：添加设备、控制设备、更新设备状态
+- 场景控制：创建场景、激活场景、场景列表管理
+- 能耗监控：获取能耗数据、刷新统计信息
+- UI交互：标签页切换、模态框管理、通知显示
+- API通信：与后端Flask服务进行数据交换
+
+=== 系统特色 ===
+
+10. 科技风格设计
+- 蓝紫色主题配色
+- 发光边框和阴影效果
+- 动态渐变背景
+- 数据流动画效果
+- 悬停交互动画
+
+11. 响应式架构
+- 前后端分离设计
+- RESTful API接口
+- 实时数据同步
+- 跨平台兼容性
+
+12. 用户体验优化
+- 流畅的动画过渡
+- 直观的视觉反馈
+- 现代化的交互方式
+- 移动端友好设计
+

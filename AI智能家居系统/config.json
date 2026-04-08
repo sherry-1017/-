@@ -1,0 +1,23 @@
+{
+    "mqtt": {
+        "broker": "broker.emqx.io",
+        "port": 1883,
+        "username": "",
+        "password": ""
+    },
+    "tuya": {
+        "enabled": true,
+        "access_id": "YOUR_ACCESS_ID",
+        "access_key": "YOUR_ACCESS_KEY",
+        "user_id": "YOUR_USER_ID",
+        "region": "cn"
+    },
+    "xiaomi": {
+        "enabled": false,
+        "username": "",
+        "password": ""
+    },
+    "system": {
+        "mode": "real"
+    }
+}
